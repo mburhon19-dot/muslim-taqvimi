@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Muslim Taqvimi</title>
+  <style>
+    :root {
+      --bg: #0B1120;
+      --topbar: #111A2E;
+      --card: #162238;
+      --card-alt: #1D2D49;
+      --border: #263859;
+      --accent: #14B8A6;
+      --accent-hover: #0D9488;
+      --gold: #F5B942;
+      --gold-soft: #2A2416;
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+    }
+    body.light {
+      --bg: #F1F5F9;
+      --topbar: #FFFFFF;
+      --card: #FFFFFF;
+      --card-alt: #E2E8F0;
+      --border: #CBD5E1;
+      --accent: #0F766E;
+      --accent-hover: #115E59;
+      --gold: #C58B16;
+      --gold-soft: #FEF3C7;
+      --text: #0F172A;
+      --muted: #475569;
+    }
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: var(--topbar);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-title { font-size: 19px; font-weight: 700; }
+    nav { display: flex; gap: 6px; flex-wrap: wrap; }
+    nav button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 15px;
+      border-radius: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    nav button.active { background: var(--accent); color: #fff; }
+    .clock-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      padding: 8px 14px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    main {
+      flex: 1;
+      max-width: 1160px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .hero-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .card.highlight {
+      background: var(--gold-soft);
+      border: 2px solid var(--gold);
+    }
+    .muted { color: var(--muted); font-size: 13px; }
+    .accent { color: var(--accent); font-weight: 700; font-size: 13px; }
+    .gold { color: var(--gold); font-weight: 700; }
+    .h1 { font-size: 24px; font-weight: 700; margin: 6px 0; }
+    .timer { font-size: 34px; font-weight: 700; margin: 4px 0; }
+    .section-title { font-size: 18px; font-weight: 700; margin: 20px 0 10px; }
+    .prayers-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+    .prayer-val { font-size: 26px; font-weight: 700; margin-top: 6px; }
+    .badge {
+      display: inline-block;
+      background: var(--gold);
+      color: #0B1120;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 8px;
+      float: right;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+    input, select {
+      background: var(--card-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn.secondary { background: var(--card-alt); color: var(--text); }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; }
+    .cal-head { text-align: center; color: var(--accent); font-weight: 700; font-size: 12px; padding: 6px; }
+    .cal-cell {
+      background: var(--card-alt);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }
+    .cal-cell.today { background: var(--gold-soft); border: 2px solid var(--gold); }
+    .event-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      gap: 14px;
+      margin-bottom: 8px;
+    }
+    .compass-wrap { display: flex; flex-direction: column; align-items: center; padding: 16px; }
+    footer {
+      background: var(--topbar);
+      border-top: 1px solid var(--border);
+      padding: 10px 22px;
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="46" height="46" viewBox="0 0 48 48" aria-label="Muslim Taqvimi Logo">
+        <rect x="4" y="9" width="40" height="35" rx="8" fill="var(--topbar)" stroke="var(--accent)" stroke-width="2.4"/>
+        <rect x="4" y="9" width="40" height="10" rx="5" fill="var(--accent)"/>
+        <rect x="14" y="2" width="4.5" height="8" rx="1.5" fill="var(--gold)"/>
+        <rect x="29.5" y="2" width="4.5" height="8" rx="1.5" fill="var(--gold)"/>
+        <circle cx="22" cy="30" r="8.5" fill="var(--gold)"/>
+        <circle cx="25.5" cy="28.5" r="6.8" fill="var(--topbar)"/>
+        <polygon points="32,21 33.4,23.8 36.5,24.2 34.2,26.3 34.8,29.4 32,27.8 29.2,29.4 29.8,26.3 27.5,24.2 30.6,23.8" fill="var(--gold)"/>
+      </svg>
+      <div class="brand-title">Muslim Taqvimi</div>
+    </div>
+    <nav id="nav">
+      <button data-page="home" class="active">Bosh sahifa</button>
+      <button data-page="prayers">Namoz vaqtlari</button>
+      <button data-page="calendar">Hijriy taqvim</button>
+      <button data-page="qibla">Qibla</button>
+      <button data-page="ramadan">Ramazon</button>
+      <button data-page="settings">Sozlamalar</button>
+    </nav>
+    <div class="clock-pill" id="clock">--:--:--</div>
+  </header>
+
+  <main>
+    <section id="page-home">
+      <div class="hero-grid">
+        <div class="card">
+          <div class="accent" id="locLabel">Urganch, Uzbekistan</div>
+          <div class="h1" id="hijriLabel">Yuklanmoqda...</div>
+          <div class="muted" id="gregLabel">--.--.----</div>
+        </div>
+        <div class="card highlight">
+          <div class="gold" style="font-size:12px;" id="nextPrayerTitle">KEYINGI NAMOZ</div>
+          <div class="timer" id="nextPrayerTimer">--:--:--</div>
+        </div>
+      </div>
+
+      <div class="section-title">Bugungi namoz vaqtlari</div>
+      <div class="prayers-grid" id="homePrayers"></div>
+
+      <div class="hero-grid" style="margin-top:16px;">
+        <div class="card">
+          <div class="accent">Yaqin muhim sana</div>
+          <div style="font-size:16px;font-weight:700;margin-top:8px;" id="nextEventLabel">Yuklanmoqda...</div>
+        </div>
+        <div class="card">
+          <div class="accent">Tezkor sozlamalar</div>
+          <div class="row">
+            <input id="cityInput" placeholder="Shahar" style="width:130px;" />
+            <input id="countryInput" placeholder="Davlat" style="width:130px;" />
+            <button class="btn" id="refreshBtn">Yangilash</button>
+          </div>
+          <div class="row">
+            <span class="muted">Mavzu:</span>
+            <button class="btn secondary" id="themeBtn">Yorug' / Qorong'i</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-prayers" class="hidden">
+      <div class="section-title">Namoz vaqtlari</div>
+      <div id="prayersList"></div>
+    </section>
+
+    <section id="page-calendar" class="hidden">
+      <div class="section-title" id="calTitle">Hijriy taqvim</div>
+      <div class="card">
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+      <div class="section-title">Yaqin muhim sanalar</div>
+      <div id="eventsList"></div>
+    </section>
+
+    <section id="page-qibla" class="hidden">
+      <div class="section-title">Qibla yo'nalishi</div>
+      <div class="card compass-wrap">
+        <canvas id="compass" width="240" height="240"></canvas>
+        <div class="timer gold" id="qiblaDeg">--.-°</div>
+        <div class="muted" id="coordsLabel">Koordinatalar: --, --</div>
+      </div>
+    </section>
+
+    <section id="page-ramadan" class="hidden">
+      <div class="section-title">Ramazon taqvimi</div>
+      <div class="prayers-grid" id="ramadanGrid"></div>
+    </section>
+
+    <section id="page-settings" class="hidden">
+      <div class="section-title">Sozlamalar</div>
+      <div class="card">
+        <div class="accent">Azon audio (MP3/WAV)</div>
+        <div class="row">
+          <input type="file" id="adhanFile" accept="audio/*" />
+          <button class="btn secondary" id="testAdhanBtn">Sinash</button>
+        </div>
+        <div class="row" style="margin-top:14px;">
+          <span class="muted">Sevimli shaharlar:</span>
+          <select id="favSelect"></select>
+          <button class="btn" id="useFavBtn">Qo'llash</button>
+          <button class="btn secondary" id="addFavBtn">Joriy shaharni qo'shish</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span id="statusText">Tayyor</span>
+    <span>© Muslim Taqvimi</span>
+  </footer>
+
+  <audio id="adhanPlayer"></audio>
+
+  <script>
+    const API = "https://api.aladhan.com/v1";
+    const PRAYERS = [
+      ["Bomdod", "Fajr"], ["Quyosh", "Sunrise"], ["Peshin", "Dhuhr"],
+      ["Asr", "Asr"], ["Shom", "Maghrib"], ["Xufton", "Isha"]
+    ];
+    const ADHAN_KEYS = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
+    const EVENT_NAMES = {
+      "1-1": "Hijriy yangi yil", "1-10": "Ashuro kuni", "3-12": "Mavlid an-Nabiy (s.a.v.)",
+      "7-27": "Isro va Me'roj", "8-15": "Baroat kechasi", "9-1": "Ramazon boshlanishi",
+      "10-1": "Ramazon hayiti", "12-9": "Arafa kuni", "12-10": "Qurbon hayiti"
+    };
+
+    let state = JSON.parse(localStorage.getItem("muslim_taqvimi_web") || "null") || {
+      city: "Urganch", country: "Uzbekistan", theme: "dark", favorites: ["Urganch"],
+      times: {}, hijri: "Hijriy sana", greg: "", lat: null, lon: null, qibla: null,
+      calendar: [], events: []
+    };
+
+    if (state.theme === "light") document.body.classList.add("light");
+    cityInput.value = state.city;
+    countryInput.value = state.country;
+
+    function saveState() {
+      localStorage.setItem("muslim_taqvimi_web", JSON.stringify(state));
+    }
+
+    function setStatus(msg) { statusText.textContent = msg; }
+
+    function calcQibla(lat, lon) {
+      if (lat == null || lon == null) return null;
+      const toRad = d => d * Math.PI / 180;
+      const kaabaLat = toRad(21.4225), kaabaLon = toRad(39.8262);
+      const p1 = toRad(lat), dl = kaabaLon - toRad(lon);
+      const y = Math.sin(dl);
+      const x = Math.cos(p1) * Math.tan(kaabaLat) - Math.sin(p1) * Math.cos(dl);
+      return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+    }
+
+    function nextPrayer() {
+      const now = new Date();
+      let best = null;
+      for (const [uz, key] of PRAYERS) {
+        if (!ADHAN_KEYS.includes(key) || !state.times[key]) continue;
+        const [h, m] = state.times[key].split(":").map(Number);
+        const target = new Date(now);
+        target.setHours(h, m, 0, 0);
+        if (target <= now) target.setDate(target.getDate() + 1);
+        if (!best || target < best.target) best = { target, uz, key };
+      }
+      return best;
+    }
+
+    function drawCompass(deg) {
+      const ctx = compass.getContext("2d");
+      const w = compass.width, h = compass.height, cx = w / 2, cy = h / 2, r = 88;
+      ctx.clearRect(0, 0, w, h);
+      const styles = getComputedStyle(document.body);
+      const accent = styles.getPropertyValue("--accent").trim();
+      const gold = styles.getPropertyValue("--gold").trim();
+      const muted = styles.getPropertyValue("--muted").trim();
+
+      ctx.strokeStyle = accent; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+
+      ctx.fillStyle = muted; ctx.font = "bold 13px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("N", cx, cy - r - 14);
+      ctx.fillText("E", cx + r + 14, cy);
+      ctx.fillText("S", cx, cy + r + 14);
+      ctx.fillText("W", cx - r - 14, cy);
+
+      if (deg != null) {
+        const rad = (deg - 90) * Math.PI / 180;
+        const qx = cx + (r - 12) * Math.cos(rad);
+        const qy = cy + (r - 12) * Math.sin(rad);
+        ctx.strokeStyle = gold; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(qx, qy); ctx.stroke();
+        ctx.fillStyle = gold; ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    function renderAll() {
+      locLabel.textContent = `${state.city}, ${state.country}`;
+      hijriLabel.textContent = state.hijri || "Hijriy sana";
+      gregLabel.textContent = state.greg || "";
+
+      const nxt = nextPrayer();
+      nextPrayerTitle.textContent = nxt ? `KEYINGI NAMOZ: ${nxt.uz.toUpperCase()}` : "KEYINGI NAMOZ";
+
+      homePrayers.innerHTML = PRAYERS.map(([uz, key]) => {
+        const isNext = nxt && nxt.key === key;
+        return `<div class="card ${isNext ? "highlight" : ""}">
+          <div class="${isNext ? "gold" : "muted"}" style="font-size:13px;font-weight:700;">
+            ${uz} ${isNext ? '<span class="badge">Keyingi</span>' : ""}
+          </div>
+          <div class="prayer-val">${state.times[key] || "--:--"}</div>
+        </div>`;
+      }).join("");
+
+      prayersList.innerHTML = PRAYERS.map(([uz, key]) => {
+        const isNext = nxt && nxt.key === key;
+        return `<div class="event-item" style="${isNext ? "border-color:var(--gold);background:var(--gold-soft);" : ""}">
+          <strong style="flex:1;">${uz}${isNext ? " (Keyingi)" : ""}</strong>
+          <strong>${state.times[key] || "--:--"}</strong>
+        </div>`;
+      }).join("");
+
+      nextEventLabel.textContent = state.events.length ? `${state.events[0][0]} — ${state.events[0][1]}` : "Sanalar yo'q";
+      eventsList.innerHTML = state.events.map(([d, name]) =>
+        `<div class="event-item"><strong class="gold">${d}</strong><span>${name}</span></div>`
+      ).join("");
+
+      calTitle.textContent = `Hijriy taqvim — ${state.hijri}`;
+      const heads = ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"].map(d => `<div class="cal-head">${d}</div>`).join("");
+      const cells = (state.calendar || []).map(item => {
+        const h = item.date?.hijri || {};
+        const g = item.date?.gregorian || {};
+        const isToday = g.date === state.greg;
+        return `<div class="cal-cell ${isToday ? "today" : ""}">
+          <div style="font-weight:700;font-size:15px;">${h.day || ""}</div>
+          <div class="muted" style="font-size:11px;">${g.day || ""}</div>
+        </div>`;
+      }).join("");
+      calGrid.innerHTML = heads + cells;
+
+      qiblaDeg.textContent = state.qibla != null ? `${state.qibla.toFixed(1)}°` : "--.-°";
+      coordsLabel.textContent = (state.lat != null && state.lon != null)
+        ? `Koordinatalar: ${Number(state.lat).toFixed(4)}, ${Number(state.lon).toFixed(4)}`
+        : "Koordinatalar: --, --";
+      drawCompass(state.qibla);
+
+      ramadanGrid.innerHTML = [
+        ["Saharlik tugashi (Imsak)", "Imsak", true],
+        ["Bomdod", "Fajr", false],
+        ["Iftorlik (Shom)", "Maghrib", true]
+      ].map(([title, key, hl]) => `<div class="card ${hl ? "highlight" : ""}">
+        <div class="${hl ? "gold" : "muted"}" style="font-size:13px;font-weight:700;">${title}</div>
+        <div class="prayer-val">${state.times[key] || "--:--"}</div>
+      </div>`).join("");
+
+      favSelect.innerHTML = (state.favorites || ["Urganch"]).map(c => `<option value="${c}">${c}</option>`).join("");
+    }
+
+    async function refreshData() {
+      const city = cityInput.value.trim() || state.city;
+      const country = countryInput.value.trim() || state.country;
+      state.city = city; state.country = country;
+      setStatus("Ma'lumotlar yuklanmoqda...");
+      try {
+        const now = new Date();
+        const dd = String(now.getDate()).padStart(2, "0");
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        const yyyy = now.getFullYear();
+        const q = new URLSearchParams({ city, country, method: "3" });
+
+        const [tRes, mRes] = await Promise.all([
+          fetch(`${API}/timingsByCity/${dd}-${mm}-${yyyy}?${q}`),
+          fetch(`${API}/calendarByCity/${yyyy}/${now.getMonth() + 1}?${q}`)
+        ]);
+        const tJson = await tRes.json();
+        const mJson = await mRes.json();
+        const d = tJson.data;
+
+        state.times = Object.fromEntries(Object.entries(d.timings).map(([k, v]) => [k, String(v).split(" ")[0]]));
+        const h = d.date.hijri;
+        state.hijri = `${h.day} ${h.month.en} ${h.year} hijriy`;
+        state.greg = d.date.gregorian.date;
+        state.lat = d.meta?.latitude ?? state.lat;
+        state.lon = d.meta?.longitude ?? state.lon;
+        state.qibla = calcQibla(state.lat, state.lon);
+        state.calendar = mJson.data || [];
+
+        const evs = [];
+        for (const item of state.calendar) {
+          const ih = item.date.hijri;
+          const key = `${Number(ih.month.number)}-${Number(ih.day)}`;
+          if (EVENT_NAMES[key]) evs.push([item.date.gregorian.date, EVENT_NAMES[key]]);
+        }
+        state.events = evs.slice(0, 10);
+        saveState();
+        renderAll();
+        setStatus(`${city} — yangilandi (offline kesh saqlandi).`);
+      } catch (e) {
+        renderAll();
+        setStatus("Offline rejim — keshdagi ma'lumotlar ko'rsatilmoqda.");
+      }
+    }
+
+    document.querySelectorAll("nav button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll("main section").forEach(s => s.classList.add("hidden"));
+        document.getElementById(`page-${btn.dataset.page}`).classList.remove("hidden");
+        if (btn.dataset.page === "qibla") drawCompass(state.qibla);
+      });
+    });
+
+    themeBtn.addEventListener("click", () => {
+      document.body.classList.toggle("light");
+      state.theme = document.body.classList.contains("light") ? "light" : "dark";
+      saveState();
+      drawCompass(state.qibla);
+    });
+
+    refreshBtn.addEventListener("click", refreshData);
+    addFavBtn.addEventListener("click", () => {
+      if (!state.favorites.includes(state.city)) {
+        state.favorites.push(state.city);
+        saveState(); renderAll();
+      }
+    });
+    useFavBtn.addEventListener("click", () => {
+      cityInput.value = favSelect.value;
+      refreshData();
+    });
+    adhanFile.addEventListener("change", e => {
+      const f = e.target.files?.[0];
+      if (f) adhanPlayer.src = URL.createObjectURL(f);
+    });
+    testAdhanBtn.addEventListener("click", () => {
+      if (adhanPlayer.src) adhanPlayer.play();
+      else alert("Avval MP3/WAV faylni tanlang.");
+    });
+
+    setInterval(() => {
+      const now = new Date();
+      clock.textContent = now.toLocaleTimeString("uz-UZ");
+      const nxt = nextPrayer();
+      if (!nxt) return;
+      const diff = Math.max(0, Math.floor((nxt.target - now) / 1000));
+      const hh = String(Math.floor(diff / 3600)).padStart(2, "0");
+      const mm = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
+      const ss = String(diff % 60).padStart(2, "0");
+      nextPrayerTimer.textContent = `${hh}:${mm}:${ss}`;
+    }, 1000);
+
+    renderAll();
+    refreshData();
+  </script>
+</body>
+</html>
